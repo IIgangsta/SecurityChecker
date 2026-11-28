@@ -17,6 +17,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
       - name: Decode Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -25,7 +28,7 @@ jobs:
 
       - name: Build Release APK
         run: |
-          ./gradlew assembleRelease \
+          gradle assembleRelease --no-daemon \
             -Pandroid.injected.signing.store.file=$PWD/app/release.jks \
             -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
             -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
@@ -36,3 +39,4 @@ jobs:
         with:
           name: SecurityChecker-release
           path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
