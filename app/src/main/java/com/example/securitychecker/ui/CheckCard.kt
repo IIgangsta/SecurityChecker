@@ -84,9 +84,14 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                                 text = displayText,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.fillMaxWidth().clickable {
-                                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                    intent.data = Uri.parse("package:$pkgName")
-                                    context.startActivity(intent)
+                                    try {
+                                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        intent.data = Uri.parse("package:$pkgName")
+                                        context.startActivity(intent)
+                                    } catch (_: Exception) {
+                                        // Если не сработало, открываем общий экран приложений
+                                        context.startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS))
+                                    }
                                 }.padding(vertical = 4.dp)
                             )
                         } else {
@@ -99,8 +104,8 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Button(
                             onClick = {
-                                onFix()        // Выполняем пропуск
-                                expanded = false // Сворачиваем список
+                                onFix()
+                                expanded = false
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = color)
@@ -112,14 +117,28 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                 }
             }
 
-            // Основная кнопка (Исправить) - только если это не "Пропустить" и не "Игнорировано"
+            // Основная кнопка (Исправить)
             if (result.fixIntent != null && !isIgnored) {
                 val showOutside = !result.fixLabel.contains("Пропустить") || result.details.isEmpty()
                 val shouldShowButton = result.status != CheckStatus.GREEN || result.fixLabel.contains("Пропустить")
                 
                 if (showOutside && shouldShowButton) {
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = onFix, colors = ButtonDefaults.buttonColors(containerColor = color)) {
+                    Button(
+                        onClick = {
+                            try {
+                                context.startActivity(result.fixIntent)
+                            } catch (_: Exception) {
+                                // Если конкретный экран не открылся, открываем главные настройки
+                                try {
+                                    context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                                } catch (_: Exception) {
+                                    // Если и это не сработало (совсем плохо), ничего не делаем
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = color)
+                    ) {
                         val formattedLabel = result.fixLabel.replace(" (", "\n(")
                         Text(text = formattedLabel, textAlign = TextAlign.Center)
                     }
