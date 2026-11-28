@@ -49,7 +49,6 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text(result.summary, style = MaterialTheme.typography.bodyMedium)
 
-            // Объяснение вместо страшилок
             val explanation = when (result.id) {
                 "overlay" -> "Злоумышленники используют наложение, чтобы подсунуть вам фейковую кнопку «Оплатить» поверх настоящего банковского приложения."
                 "accessibility" -> "Спецвозможности позволяют приложению читать экран и нажимать кнопки за вас. Так работают многие трояны."
@@ -89,7 +88,6 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                                         intent.data = Uri.parse("package:$pkgName")
                                         context.startActivity(intent)
                                     } catch (_: Exception) {
-                                        // Если не сработало, открываем общий экран приложений
                                         context.startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS))
                                     }
                                 }.padding(vertical = 4.dp)
@@ -104,8 +102,8 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Button(
                             onClick = {
-                                onFix()
-                                expanded = false
+                                onFix()        // Выполняем пропуск (без открытия настроек)
+                                expanded = false // Сворачиваем список
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = color)
@@ -129,12 +127,9 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                             try {
                                 context.startActivity(result.fixIntent)
                             } catch (_: Exception) {
-                                // Если конкретный экран не открылся, открываем главные настройки
                                 try {
                                     context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                                } catch (_: Exception) {
-                                    // Если и это не сработало (совсем плохо), ничего не делаем
-                                }
+                                } catch (_: Exception) {}
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = color)

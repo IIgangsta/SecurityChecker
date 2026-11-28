@@ -47,15 +47,18 @@ class MainActivity : ComponentActivity() {
     }
 
     fun launchFix(result: CheckResult, onIgnore: () -> Unit) {
+        // Если это кнопка "Пропустить" - просто игнорируем и выходим из функции
         if (result.fixLabel.contains("Пропустить")) {
             onIgnore()
-        } else {
-            val intent = result.fixIntent ?: return
-            try {
-                startActivity(intent)
-            } catch (e: ActivityNotFoundException) {
-                Toast.makeText(this, "Экран недоступен", Toast.LENGTH_SHORT).show()
-            }
+            return // <-- ВАЖНО: return предотвращает открытие настроек
+        }
+        
+        // Иначе открываем настройки
+        val intent = result.fixIntent ?: return
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "Экран недоступен", Toast.LENGTH_SHORT).show()
         }
     }
 }
@@ -172,7 +175,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
         else {
             Column(Modifier.fillMaxSize().padding(top = 60.dp)) {
                 if (!started) {
-                    // Экран приветствия
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -248,13 +250,12 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                         Spacer(Modifier.height(24.dp))
                     }
                 } else if (progressAnim.value < 0.99f) {
-                    // ЭКРАН ЗАГРУЗКИ (подняли круг выше)
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Top // Выравниваем по верху
+                        verticalArrangement = Arrangement.Top
                     ) {
-                        Spacer(Modifier.height(60.dp)) // Отступ сверху, чтобы поднять круг
+                        Spacer(Modifier.height(60.dp))
                         
                         Box(contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(
@@ -273,7 +274,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                         Text(currentStageText, style = MaterialTheme.typography.titleMedium)
                     }
                 } else {
-                    // Экран результатов
                     Column(Modifier.fillMaxSize()) {
                         Card(
                             modifier = Modifier
