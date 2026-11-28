@@ -126,7 +126,7 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                 .fillMaxWidth()
                 .padding(top = 12.dp, start = 16.dp, end = 16.dp)
         ) {
-            // Кнопка закрытия
+            // Кнопка закрытия (слева)
             Box(
                 modifier = Modifier
                     .size(28.dp)
@@ -146,7 +146,7 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                 )
             }
 
-            // Название экрана по центру
+            // Название по центру
             Text(
                 text = if (showRecentApps) "Новые приложения" else "SecurityChecker 1.0",
                 style = MaterialTheme.typography.labelMedium,
@@ -209,11 +209,24 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    "Это не антивирус, а сканер настроек, через которые злоумышленники получают доступ к устройству (RAT, трояны).",
+                                    "Это не антивирус, а сканер настроек, через которые злоумышленники получают доступ к устройству (RAT, трояны, шпионское ПО).",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Spacer(Modifier.height(12.dp))
                                 
+                                Text(
+                                    "Что проверяем",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    "Безопасность патчей, спецвозможности, администраторов, оверлеи (наложение окон), опасные разрешения (камера, микрофон, SMS) и приложения с доступом к установке APK.",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Spacer(Modifier.height(12.dp))
+
                                 Text(
                                     "Принципы работы",
                                     fontWeight = FontWeight.Bold,
@@ -222,7 +235,7 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    "Не затрагивает системные файлы, не требует root. Регулярно проверяя устройство, вы многократно снижаете риски.",
+                                    "Не затрагивает системные файлы, не требует root-прав. Регулярно проверяя устройство, вы многократно снижаете риски.",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }

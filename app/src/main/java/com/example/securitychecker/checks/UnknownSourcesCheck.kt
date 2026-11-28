@@ -35,11 +35,10 @@ object UnknownSourcesCheck {
                 val stores = setOf("ru.vk.store", "com.huawei.appmarket", "com.android.vending")
                 
                 if (pkgName !in stores) {
-                    // Более простые формулировки
                     val reason = when {
-                        hasApkActivity && hasRequestPermission -> "может ставить приложения"
-                        hasApkActivity -> "открывает установочные файлы"
-                        else -> "имеет доступ к установке"
+                        hasApkActivity && hasRequestPermission -> "может устанавливать"
+                        hasApkActivity -> "открывает APK"
+                        else -> "имеет функцию установки"
                     }
                     details.add("• $appName||$pkgName|($reason)")
                 }
@@ -55,7 +54,7 @@ object UnknownSourcesCheck {
         } else {
             CheckResult(
                 "unknown", title, CheckStatus.YELLOW,
-                "Найдено ${details.size} потенциальных установщиков. Никогда не устанавливайте APK из SMS или подозрительных сайтов!",
+                "Потенциально ${details.size} программ могут устанавливать APK (разрешение может быть включено). Никогда не ставьте APK из SMS!",
                 details.sorted(),
                 fixIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
                 fixLabel = "Пропустить (я доверяю этим приложениям)"

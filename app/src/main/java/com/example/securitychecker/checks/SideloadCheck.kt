@@ -24,12 +24,9 @@ object SideloadCheck {
             if ((appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) continue
 
             try {
-                // Проверяем версию Android
                 val installer: String? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    // Android 11+ (API 30+) используем новый метод
                     pm.getInstallSourceInfo(pkg.packageName).installingPackageName
                 } else {
-                    // Android 10 и ниже используем старый метод
                     @Suppress("DEPRECATION")
                     pm.getInstallerPackageName(pkg.packageName)
                 }
@@ -39,9 +36,7 @@ object SideloadCheck {
                     val source = installer ?: "неизвестно"
                     details.add("• $appName ($source)")
                 }
-            } catch (_: Exception) {
-                // Если система не отдает данные, пропускаем
-            }
+            } catch (_: Exception) {}
         }
 
         return if (details.isEmpty()) {
@@ -49,9 +44,10 @@ object SideloadCheck {
         } else {
             CheckResult(
                 "sideload", title, CheckStatus.YELLOW,
-                "Найдены приложения, установленные вручную (APK). Это повышает риск заражения, так как они не проходили проверку в магазине.",
+                "Найдены приложения, установленные вручную (APK). Это повышает риск.",
                 details.sorted(),
-                fixIntent = Intent(Settings.ACTION_APPLICATION_SETTINGS)
+                fixIntent = Intent(Settings.ACTION_APPLICATION_SETTINGS),
+                fixLabel = "Пропустить (я доверяю)"
             )
         }
     }
