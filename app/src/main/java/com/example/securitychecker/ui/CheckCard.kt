@@ -20,7 +20,12 @@ import com.example.securitychecker.models.CheckResult
 import com.example.securitychecker.models.CheckStatus
 
 @Composable
-fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
+fun CheckCard(
+    result: CheckResult, 
+    isIgnored: Boolean, 
+    onFix: () -> Unit, 
+    onSkip: () -> Unit // <-- Добавили отдельный коллбэк для пропуска
+) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -102,8 +107,8 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Button(
                             onClick = {
-                                onFix()        // Выполняем пропуск (без открытия настроек)
-                                expanded = false // Сворачиваем список
+                                onSkip()       // <-- Вызываем ТОЛЬКО пропуск
+                                expanded = false
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = color)
@@ -124,12 +129,10 @@ fun CheckCard(result: CheckResult, isIgnored: Boolean, onFix: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     Button(
                         onClick = {
-                            try {
-                                context.startActivity(result.fixIntent)
-                            } catch (_: Exception) {
-                                try {
-                                    context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                                } catch (_: Exception) {}
+                            if (result.fixLabel.contains("Пропустить")) {
+                                onSkip() // Если это Пропустить (снаружи) - только пропускаем
+                            } else {
+                                onFix() // Иначе открываем настройки
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = color)

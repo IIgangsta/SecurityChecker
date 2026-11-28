@@ -46,15 +46,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun launchFix(result: CheckResult, onIgnore: () -> Unit) {
-        // Если это кнопка "Пропустить" - просто игнорируем и выходим из функции
-        if (result.fixLabel.contains("Пропустить")) {
-            onIgnore()
-            return // <-- ВАЖНО: return предотвращает открытие настроек
-        }
-        
-        // Иначе открываем настройки
-        val intent = result.fixIntent ?: return
+    // Теперь эта функция ТОЛЬКО для "Исправить"
+    fun launchFix(intent: android.content.Intent?) {
+        if (intent == null) return
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
@@ -122,7 +116,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        // Верхняя панель
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -339,7 +332,12 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                                     result = r,
                                     isIgnored = r.id in ignoredChecks,
                                     onFix = { 
-                                        activity.launchFix(r) { ignoredChecks = ignoredChecks + r.id }
+                                        // Вызываем исправление (открытие настроек)
+                                        activity.launchFix(r.fixIntent)
+                                    },
+                                    onSkip = {
+                                        // Вызываем пропуск (добавляем в игнор)
+                                        ignoredChecks = ignoredChecks + r.id
                                     }
                                 )
                             }
