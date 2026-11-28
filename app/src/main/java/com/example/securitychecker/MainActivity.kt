@@ -67,7 +67,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
     var currentStageText by remember { mutableStateOf("Инициализация...") }
     var ignoredChecks by remember { mutableStateOf(setOf<String>()) }
     
-    // Состояние для экрана "Новые приложения"
     var showRecentApps by remember { mutableStateOf(false) }
     var recentAppsResult by remember { mutableStateOf<CheckResult?>(null) }
 
@@ -126,7 +125,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                 .fillMaxWidth()
                 .padding(top = 12.dp, start = 16.dp, end = 16.dp)
         ) {
-            // Кнопка закрытия (слева)
             Box(
                 modifier = Modifier
                     .size(28.dp)
@@ -146,7 +144,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                 )
             }
 
-            // Название по центру
             Text(
                 text = if (showRecentApps) "Новые приложения" else "SecurityChecker 1.0",
                 style = MaterialTheme.typography.labelMedium,
@@ -156,7 +153,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
             )
         }
 
-        // Экран "Новые приложения"
         if (showRecentApps) {
             recentAppsResult?.let { result ->
                 Column(Modifier.fillMaxSize().padding(top = 60.dp, start = 16.dp, end = 16.dp)) {
@@ -173,7 +169,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                 }
             }
         } 
-        // Обычный экран
         else {
             Column(Modifier.fillMaxSize().padding(top = 60.dp)) {
                 if (!started) {
@@ -192,7 +187,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                         
                         Spacer(Modifier.height(24.dp))
 
-                        // Информационный блок
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -254,12 +248,14 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                         Spacer(Modifier.height(24.dp))
                     }
                 } else if (progressAnim.value < 0.99f) {
-                    // Экран загрузки
+                    // ЭКРАН ЗАГРУЗКИ (подняли круг выше)
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.Top // Выравниваем по верху
                     ) {
+                        Spacer(Modifier.height(60.dp)) // Отступ сверху, чтобы поднять круг
+                        
                         Box(contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(
                                 progress = { progressAnim.value },
@@ -349,7 +345,6 @@ fun SecurityCheckerScreen(activity: MainActivity) {
                             }
                             item { 
                                 Spacer(Modifier.height(16.dp))
-                                // Кнопка перехода к новым приложениям (появляется, если есть новые)
                                 val recentResult = results.find { it.id == "recent_apps" }
                                 if (recentResult != null && recentResult.status != CheckStatus.GREEN) {
                                     Button(
